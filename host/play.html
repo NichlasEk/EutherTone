@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EutherTone · E1M1</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#263635,#0d1416 80%);font:16px system-ui;color:#eee9d9}
+main{width:min(1240px,96vw);padding:16px 0}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:27px;letter-spacing:-1.6px;margin:0}small,output{font:13px monospace;letter-spacing:1px;color:#a6c2b9}
+em{color:#ff9657;font:inherit}
+section{display:grid;grid-template-columns:1fr 240px;gap:22px;margin:18px 0}
+article{position:relative;display:grid;align-content:center;background:#050809;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px #405252,0 16px 48px #0005}
+canvas{width:min(100%,101.333vh);margin:auto;image-rendering:pixelated;display:block;touch-action:none;aspect-ratio:4/3;object-fit:fill;cursor:crosshair}
+article:fullscreen canvas{width:min(100vw,133.333vh);margin:auto;max-height:100vh}
+aside{background:#d9d6c6;color:#233130;border-radius:18px;box-shadow:inset 0 2px #fff8,0 5px #8f8b79;padding:17px;align-self:center}
+aside b{font-size:15px;letter-spacing:-.3px}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:17px 0 20px}
+button{color:inherit;cursor:pointer;border:none;font:600 14px system-ui;touch-action:none;user-select:none;border-radius:7px;background:#334544;padding:10px}
+button:hover{filter:brightness(1.09)}
+#pad button{background:#f4f1e4;border:1px solid #989785;font:bold 21px Arial;box-shadow:0 3px #8c8875;padding:9px 0}
+#pad .hot,#start{background:#ff874d;color:#181e1c;box-shadow:0 3px #96461f}
+#pad button.down,#pad button:active{transform:translateY(3px);background:#99e6bd;box-shadow:none}
+span{display:block;font:bold 10px Arial;letter-spacing:.4px;margin-top:3px}
+output{display:block;color:#aafaab;background:#102e27;padding:12px;border-radius:6px;min-height:40px}
+aside .row button{flex:1;background:#293b39;color:#fff4e2}
+aside p{font-size:13px;line-height:1.55;margin-bottom:0}
+#overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(#172120cc,#080d0ded),repeating-linear-gradient(0deg,#54605a 0 1px,#1b2323 1px 4px)}
+#overlay[hidden]{display:none}
+h2{font:bold clamp(44px,7vw,100px)/1 Arial;letter-spacing:-.065em;margin:12px 0 26px}
+#start{font-size:18px;padding:14px 28px;justify-self:center}
+dialog{background:#e5e1d3;color:#132928;border:0;border-radius:16px;max-width:min(90vw,520px);padding:30px;line-height:1.55}
+dialog::backdrop{background:#081313da}dialog button{color:white;float:right}
+dialog h3{margin:8px 0;font-size:26px;letter-spacing:-1px}dialog small{color:#405951}
+#recipe{color:#ffb382;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:4px}
+footer{color:#adc1bb;font-size:13px;flex-wrap:wrap}
+#loading{position:absolute;inset:0;display:grid;place-content:center;background:#101b1dea;text-align:center;padding:22px;gap:12px}
+#loading[hidden]{display:none}
+#loading small{max-width:44ch;line-height:1.55}
+@media(max-width:820px){main{width:94vw}section{display:block;margin:10px 0}aside{width:100%;margin:12px auto;padding:10px;display:grid;gap:10px;grid-template-columns:1fr 1fr}#pad{grid-row:1/5;gap:6px;margin:0}#pad button{padding:4px}aside p{margin:0;font-size:11px}aside .row{gap:4px}aside button{padding:6px}output{font-size:11px}header small{font-size:10px}h1{font-size:20px}footer{font-size:11px}}
+</style>
+<main><header><h1>Euther<em>Tone</em></h1><small>DOOM SHAREWARE  ·  E1M1</small></header>
+<section><article><canvas width="320" height="200"></canvas>
+<div id="overlay"><small>EPISODE 01  /  MAP 01</small><h2>Hangar</h2><button id="start">Spela med ljud</button></div>
+<div id="loading" hidden><b>Laddar Hangar</b><small></small></div></article>
+<aside><div id="pad"></div><b>NPA201E　 /　 KONTROLL</b><output>VÄNTAR</output>
+<div class="row"><button id="pause">Paus</button><button id="mute">Ljud på</button></div>
+<p>WASD för rörelse. Piltangenter för att gå och svänga. Mellanslag skjuter, E öppnar. E startar om efter ett dödsfall. P pausar. F1–F7 väljer vapen.</p>
+<div class="row"><button id="full">Helskärm</button><button id="again">Börja om</button></div></aside></section>
+<footer><b>By Apothic TECH and Astra</b><button id="recipe">Pausmat · Växeltoast</button><small id="engine">DATOR · 48 kHz</small></footer></main>
+<dialog><button id="closeRecipe">Stäng</button><small>PAUSMAT　/　2 PORTIONER</small>
+<h3>Växeltoast</h3><b>Västerbottensost, brynt svamp och syrligt äpple</b>
+<p>Skiva 200 g champinjoner. Stek i torr panna tills vätskan kokat bort. Tillsätt 1 msk smör, en finhackad vitlöksklyfta och ½ tsk timjan. Stek tills svampen är gyllenbrun och smaka av med salt och svartpeppar.</p>
+<p>Bred 2 tsk dijonsenap på två av fyra skivor surdegsbröd. Fördela 100 g riven Västerbottensost, svampen och ett halvt tunt skivat syrligt äpple mellan bröden. Lägg på locken.</p>
+<p>Smöra utsidorna. Stek på medelvärme under lätt tryck i 3–4 minuter per sida tills osten smält. Låt vila en minut och dela diagonalt. Servera med saltgurka.</p></dialog>
+<script>
+const $=s=>document.querySelector(s), canvas=$('canvas'), ctx=canvas.getContext('2d',{alpha:false})
+const picture=ctx.createImageData(320,200), pix=new Uint32Array(picture.data.buffer), palette=new Uint32Array(256)
+const nums=[160,173,161,172,163,174,182,175,9,27,162,13]
+const keys={KeyW:173,KeyS:175,KeyA:160,KeyD:161,KeyE:162,ArrowUp:173,ArrowDown:175,ArrowLeft:172,ArrowRight:174,Space:163,ControlLeft:163,Enter:13,Tab:9,Escape:27,ShiftLeft:182,KeyY:121,KeyN:110}
+let socket,audio,volume,until=0,paused=false,muted=false,frames=0,peak=0,second=0,count=0
+const active=new Set()
+const board=document.documentElement.dataset.target==='board', sim=board&&location.hostname==='127.0.0.1'
+if(board)$('#engine').textContent=sim?'UBICOM32 · SID-SIMULATOR':'NPA201E · IP5100U'
+const controls=nums.concat([121,110,49,50,51,52,53,54,55])
+const hex=(n,width)=>n.toString(16).padStart(width,'0')
+let seq=Date.now()>>>0, state
+class BoardLink {
+ constructor(){
+  this.held=this.taps=this.readyState=0
+  this.reset=true;this.abort=new AbortController()
+  queueMicrotask(()=>{this.readyState=1;this.onopen();this.next()})
+ }
+ send(e){
+  if(typeof e==='string'){this.stopped=e==='pause';this.taps=0;return}
+  const i=controls.indexOf(e[1])
+  if(i<0)return
+  if(e[0]){this.held|=1<<i;this.taps|=1<<i}else this.held&=~(1<<i)
+ }
+ close(){this.readyState=3;this.abort.abort();clearTimeout(this.timer)}
+ async next(){
+  if(this.readyState!==1)return
+  const t=performance.now()
+  if(this.stopped){this.time=t;this.timer=setTimeout(()=>this.next(),60);return}
+  const dt=Math.max(29,Math.min(100,Math.round(t-(this.time||t))))
+  this.time=t
+  const mask=this.held|this.taps|(this.reset?0x800000:0)
+  this.taps=0;this.reset=false
+  const id=seq=(seq+1)>>>0
+  try{
+   const url='/et'+hex(id,8)+hex(mask,6)+hex(dt,2)+'.gif'
+   const response=await fetch(url,{cache:'no-store',signal:this.abort.signal})
+   if(!response.ok)throw Error('HTTP '+response.status)
+   const data=await response.arrayBuffer()
+   if(this.readyState!==1)return
+   const d=new DataView(data)
+   if(data.byteLength<65064||data.byteLength>84264||data.byteLength%4||
+      d.getUint32(0)!==0x45543031||d.getUint32(4)!==id||d.getUint32(32)!==mask)throw Error('OGILTIG BILD')
+   if(d.getUint32(36))throw Error('MOTORFEL '+d.getUint32(36))
+   state={map:d.getUint32(8),tics:d.getUint32(12),ammo:d.getUint32(16),x:d.getInt32(20),y:d.getInt32(24),angle:d.getUint32(28)}
+   this.onmessage({data:data.slice(40)})
+   this.timer=setTimeout(()=>this.next(),Math.max(0,29-(performance.now()-t)))
+  }catch(e){if(this.readyState===1){this.close();this.onclose(e.message)}}
+ }
+}
+function key(code,on){
+ if(!code||socket?.readyState!==1||paused||active.has(code)===on)return
+ if(on)active.add(code);else active.delete(code)
+ socket.send(new Uint8Array([+on,code]))
+ const b=$('#pad').children[nums.indexOf(code)]
+ if(b)b.classList.toggle('down',on)
+}
+function release(){for(const k of active)key(k,false)}
+function pause(){
+ if(socket?.readyState!==1)return
+ release();paused=!paused;socket.send(paused?'pause':'resume')
+ $('#pause').textContent=paused?'Fortsätt':'Paus'
+ $('output').textContent=paused?'PAUS':'SPELAR'
+}
+for(const [i,name] of ['SID V','FRAM','SID H','VÄNSTER','SKJUT','HÖGER','SPRINT','BAK','KARTA','MENY','ÖPPNA','OK'].entries()){
+ const b=document.createElement('button')
+ b.innerHTML='123456789*0#'[i]+'<span>'+name+'</span>'
+ if(i===4)b.className='hot'
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);key(nums[i],true)}
+ b.onlostpointercapture=()=>key(nums[i],false)
+ $('#pad').append(b)
+}
+function map(e){
+ if(e.code.startsWith('Digit')||e.code.startsWith('Numpad')){
+ const n=Number(e.code.slice(-1))
+ return nums[n===0?10:n-1]
+ }
+ if(/^F[1-7]$/.test(e.code))return 48+Number(e.code[1])
+ return keys[e.code]
+}
+onkeydown=e=>{
+ if($('dialog').open)return
+ if(e.ctrlKey&&e.code!=='ControlLeft'||e.metaKey||e.altKey)return
+ if(!$('#overlay').hidden)return
+ if(e.code==='KeyP'&&!e.repeat)pause()
+ if(map(e)){e.preventDefault();key(map(e),true)}
+}
+onkeyup=e=>key(map(e),false)
+onblur=()=>{release();if(!paused&&socket?.readyState===1)pause()}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);key(163,true)}
+canvas.onlostpointercapture=()=>key(163,false)
+function render(e){
+ $('#loading').hidden=true
+ const bytes=new Uint8Array(e.data)
+ for(let i=0;i<256;i++){let j=4*i;palette[i]=0xff000000|(bytes[j]<<16)|(bytes[j+1]<<8)|bytes[j+2]}
+ for(let i=0;i<64000;i++)pix[i]=palette[bytes[i+1024]]
+ ctx.putImageData(picture,0,0)
+ const pcm=new Int16Array(e.data,65024), n=pcm.length>>1
+ if(n&&audio.state==='running'&&!paused){
+ const buf=audio.createBuffer(2,n,48000)
+ for(let j=0;j<2;j++){
+ const ch=buf.getChannelData(j)
+ for(let i=0;i<n;i++){ch[i]=pcm[2*i+j]/32768;peak=Math.max(peak,Math.abs(ch[i]))}
+ }
+ const src=audio.createBufferSource();src.buffer=buf;src.connect(volume)
+ const now=audio.currentTime
+ if(until<now||until>now+.18)until=now+.045
+ src.start(until);until+=n/48000
+ }
+ frames++;count++
+ if(performance.now()-second>1000&&!paused){
+ $('output').textContent=Math.round(count*1000/(performance.now()-second))+' BILDER/S · E1M1'
+ second=performance.now();count=0
+ }
+}
+async function start(){
+ if(!audio){audio=new AudioContext({sampleRate:48000});volume=audio.createGain();volume.connect(audio.destination)}
+ await audio.resume();volume.gain.value=muted?0:.75
+ release();socket?.close();active.clear()
+ const ws=socket=board?new BoardLink():new WebSocket('ws://'+location.host+'/play')
+ ws.binaryType='arraybuffer'
+ ws.onopen=()=>{
+ $('#overlay').hidden=true;paused=false;$('#pause').textContent='Paus'
+ $('output').textContent=board?'LADDAR':'SPELAR';second=performance.now();frames=count=peak=until=0
+ $('#loading').hidden=!board
+ $('#loading small').textContent=sim?'SID simulerar processorn instruktion för instruktion. Första bilden kan ta en halv minut.':'IP5100U startar spelet. Låt fliken vara öppen.'
+ }
+ ws.onmessage=e=>{if(ws===socket)render(e)}
+ ws.onclose=err=>{if(ws===socket){active.clear();$('#loading').hidden=true;$('#overlay').hidden=false;$('output').textContent=typeof err==='string'?err:'AVSLUTAT'}}
+}
+$('#start').onclick=$('#again').onclick=start
+$('#pause').onclick=pause
+$('#mute').onclick=()=>{muted=!muted;if(volume)volume.gain.value=muted?0:.75;$('#mute').textContent=muted?'Ljud av':'Ljud på'}
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('article').requestFullscreen()
+let resumeAfterRecipe=false
+$('#recipe').onclick=()=>{
+ resumeAfterRecipe=socket?.readyState===1&&!paused
+ if(resumeAfterRecipe)pause()
+ $('dialog').showModal()
+}
+$('#closeRecipe').onclick=()=>$('dialog').close()
+$('dialog').onclose=()=>{if(resumeAfterRecipe&&paused)pause();$('#recipe').blur()}
+</script></html>

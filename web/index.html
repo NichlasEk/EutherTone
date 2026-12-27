@@ -1,0 +1,46 @@
+<!doctype html><html lang=sv><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>EutherTone · Växeln</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172324;color:#22302e;display:grid;place-items:center;min-height:100svh;font:16px Arial}
+main{width:min(360px,96vw);padding:26px;background:#d9d6c6;border-radius:26px;box-shadow:inset 0 3px #fff9,0 8px #908d80,0 24px 60px #0008}
+b{font:bold 24px Arial;letter-spacing:-1px}small:before{content:"● ";color:#287453}small{float:right;padding:6px;letter-spacing:2px}
+pre{background:#102e27;color:#aafaab;padding:18px;border-radius:7px;box-shadow:inset 0 4px 8px #0008;font:15px monospace}
+div{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+button{color:inherit;background:#f4f1e4;border:1px solid #99978a;border-radius:10px;font:26px Arial;height:clamp(47px,9vh,70px);box-shadow:0 4px #878679;cursor:pointer}
+.on{background:#ff854a;border-color:#dc5d25;box-shadow:0 4px #ae471b,inset 0 2px #ffc274}
+span{display:block;font:bold 10px Arial;letter-spacing:2px;margin-top:3px}button:hover{filter:brightness(.94)}button:active{transform:translateY(3px)}p{line-height:1.4;margin-bottom:0;font-size:14px}
+</style>
+<main><small>NPA201E</small><b>EutherTone</b><pre aria-live=polite></pre><div></div><p>Tänd alla nio lampor. En knapp växlar också grannarna vågrätt och lodrätt.</p><p>Klicka eller använd tangentbordet.</p></main>
+<script>
+let keys='123456789*0#',board=document.querySelector('div'),h=[],s=341,x=s
+for(let k of keys){
+ let b=document.createElement('button')
+ b.innerHTML=k+'<span>'+['·','ABC','DEF','GHI','JKL','MNO','PQRS','TUV','WXYZ','NY','ÅNGRA','OM'][keys.indexOf(k)]+'</span>'
+ b.onclick=()=>press(k)
+ board.append(b)
+}
+function draw(){
+ let n=0
+ for(let i=0;i<9;i++){
+ let b=board.children[i],lit=x>>i&1
+ b.className=lit?'on':''
+ b.setAttribute('aria-pressed',!!lit)
+ n+=lit
+ }
+ document.querySelector('pre').textContent=(x==511?'ANSLUTEN!':'VÄXEL '+n+'/9')+'    DRAG '+h.length+'\n\n'+(window.source||'LOKALT PROV')
+}
+function press(k){
+ let i=keys.indexOf(k)
+ if(i<0)return
+ if(i==10)x=h.pop()??x
+ else if(i>=9){
+ if(i==9)s=(s+137)%511
+ x=s;h=[]
+ }else if(x!=511){
+ h.push(x)
+ x^=[11,23,38,89,186,308,200,464,416][i]
+ }
+ draw()
+}
+onkeydown=e=>{if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)press(e.key)}
+draw()
+</script></html>

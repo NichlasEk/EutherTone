@@ -1,0 +1,13 @@
+private/
+.local/
+__pycache__/
+*.bin
+*.rom
+*.img
+*.[wW][aA][dD]
+*.hex
+*.elf
+*.o
+*.dis
+*.arj
+*.log

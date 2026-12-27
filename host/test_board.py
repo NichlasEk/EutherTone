@@ -1,0 +1,42 @@
+"""Local Firefox test of the actual big-endian target's HTTP response data."""
+from playwright.sync_api import sync_playwright
+import os
+
+with sync_playwright() as pw:
+    browser=pw.firefox.launch(executable_path=os.getenv('FIREFOX_BIN'))
+    page=browser.new_page(viewport={'width':1366,'height':768})
+    page.set_default_timeout(100000)
+    errors=[]
+    page.on('pageerror',lambda e: errors.append(str(e)))
+    page.goto('http://127.0.0.1:5162/tone.html')
+    assert page.get_by_text('By Apothic TECH and Astra',exact=True).is_visible()
+    assert page.evaluate('sim && board')
+    page.click('#start')
+    page.wait_for_function('frames>=1 && audio.state==="running"')
+    print(page.evaluate('[frames,state,peak,audio.state]'),flush=True)
+    assert page.evaluate('state.map===65537')
+    before=page.evaluate('state')
+    page.keyboard.down('5')
+    page.wait_for_function('peak>0.01 && state.ammo<'+str(before['ammo']))
+    page.keyboard.up('5')
+    page.keyboard.down('2')
+    page.wait_for_function('state.y!=='+str(before['y']))
+    page.keyboard.up('2')
+    page.keyboard.down('4')
+    page.wait_for_function('state.angle!=='+str(before['angle']))
+    page.keyboard.up('4')
+    page.click('#recipe')
+    page.wait_for_function('paused && document.querySelector("dialog").open')
+    page.click('#closeRecipe')
+    page.wait_for_function('!paused')
+    page.click('#mute')
+    assert page.evaluate('volume.gain.value===0')
+    page.click('#mute')
+    print(page.evaluate('[frames,state,peak,active.size,document.documentElement.scrollHeight]'),errors,flush=True)
+    page.click('#again')
+    page.wait_for_function('frames>1 && state.ammo===50 && state.tics<16')
+    page.set_viewport_size({'width':375,'height':750})
+    print('mobile width',page.evaluate('document.documentElement.scrollWidth'),flush=True)
+    assert not errors
+    assert page.evaluate('document.documentElement.scrollWidth<=375')
+    browser.close()

@@ -1,0 +1,162 @@
+diff --git a/firmware/io.c b/firmware/io.c
+index 07d04c4..c2f1e05 100644
+--- a/firmware/io.c
++++ b/firmware/io.c
+@@ -256,8 +256,8 @@ void zif_write(zif_bits_t zif_val)
+
+     DEBUG(print_zif_bits("  zif_write zif_bits", zif_val));
+
+-    // Read control signals
+-    port_read_all(port_val);
++    // Preserve commanded control levels, not physical pin readback.
++    lat_read_all(port_val);
+     zif_pins_to_ports(zif_val, port_val);
+     DEBUG(print_port_bits("  zif_write port_bits", port_val));
+     port_write_all(port_val);
+@@ -322,17 +322,30 @@ void port_read_all(port_bits_t p_bits)
+     p_bits[8] = PORTJ;
+ }
+
++void lat_read_all(port_bits_t p_bits)
++{
++    p_bits[0] = LATA;
++    p_bits[1] = LATB;
++    p_bits[2] = LATC;
++    p_bits[3] = LATD;
++    p_bits[4] = LATE;
++    p_bits[5] = LATF;
++    p_bits[6] = LATG;
++    p_bits[7] = LATH;
++    p_bits[8] = LATJ;
++}
++
+ void port_write_all(port_bits_t p_bits)
+ {
+-    PORTA = p_bits[0];
+-    PORTB = p_bits[1];
+-    PORTC = p_bits[2];
+-    PORTD = p_bits[3];
+-    PORTE = p_bits[4];
+-    PORTF = p_bits[5];
+-    PORTG = p_bits[6];
+-    PORTH = p_bits[7];
+-    PORTJ = p_bits[8];
++    LATA = p_bits[0];
++    LATB = p_bits[1];
++    LATC = p_bits[2];
++    LATD = p_bits[3];
++    LATE = p_bits[4];
++    LATF = p_bits[5];
++    LATG = p_bits[6];
++    LATH = p_bits[7];
++    LATJ = p_bits[8];
+ }
+
+ void dir_read_all(port_bits_t p_bits)
+diff --git a/firmware/io.h b/firmware/io.h
+index 1a6e88d..90219c3 100644
+--- a/firmware/io.h
++++ b/firmware/io.h
+@@ -44,27 +44,27 @@ typedef struct latch_info {
+ #define PORT_ADDR_TO_ARRAY_INDEX(_x)
+
+ // Static pin defines (uses radioman's identifiers)
+-#define SR_CLK PORTHbits.RH3
+-#define SR_DAT PORTHbits.RH2
+-
+-#define nOE_VPP PORTGbits.RG4
+-#define nOE_VDD PORTAbits.RA4
+-
+-#define LE0 PORTHbits.RH0
+-#define LE1 PORTHbits.RH1
+-#define LE2 PORTAbits.RA2
+-#define LE3 PORTAbits.RA0
+-#define LE4 PORTAbits.RA5
+-#define LE5 PORTAbits.RA3
+-#define LE6 PORTHbits.RH4
+-#define LE7 PORTAbits.RA1
+-
+-#define VID_00 PORTFbits.RF5
+-#define VID_01 PORTFbits.RF6
+-#define VID_02 PORTFbits.RF7
+-#define VID_10 PORTHbits.RH6
+-#define VID_11 PORTHbits.RH7
+-#define VID_12 PORTFbits.RF2
++#define SR_CLK LATHbits.LATH3
++#define SR_DAT LATHbits.LATH2
++
++#define nOE_VPP LATGbits.LATG4
++#define nOE_VDD LATAbits.LATA4
++
++#define LE0 LATHbits.LATH0
++#define LE1 LATHbits.LATH1
++#define LE2 LATAbits.LATA2
++#define LE3 LATAbits.LATA0
++#define LE4 LATAbits.LATA5
++#define LE5 LATAbits.LATA3
++#define LE6 LATHbits.LATH4
++#define LE7 LATAbits.LATA1
++
++#define VID_00 LATFbits.LATF5
++#define VID_01 LATFbits.LATF6
++#define VID_02 LATFbits.LATF7
++#define VID_10 LATHbits.LATH6
++#define VID_11 LATHbits.LATH7
++#define VID_12 LATFbits.LATF2
+
+ #define VID_00_TRIS TRISFbits.TRISF5
+ #define VID_01_TRIS TRISFbits.TRISF6
+@@ -73,10 +73,10 @@ typedef struct latch_info {
+ #define VID_11_TRIS TRISHbits.TRISH7
+ #define VID_12_TRIS TRISFbits.TRISF2
+
+-#define GND20 PORTCbits.RC1
++#define GND20 LATCbits.LATC1
+ #define OVC   PORTBbits.RB0
+
+-#define LED PORTCbits.RC0
++#define LED LATCbits.LATC0
+
+ /*
+ Connects to resistors on P1, P2, P3, P4, P7, P8, P11, P12, P16, P30
+@@ -84,7 +84,7 @@ For some specific chips?
+ Maybe for loopback testing?
+ Maybe a DAC?
+ */
+-#define PUPD_PORT PORTBbits.RB1
++#define PUPD_PORT LATBbits.LATB1
+ #define PUPD_TRIS TRISBbits.TRISB1
+ #define MYSTERY   PUPD_PORT
+
+@@ -191,6 +191,7 @@ void pupd(int tristate, int val);
+ void port_write_all(port_bits_t p_bits);
+ // Read MCU pins
+ void port_read_all(port_bits_t p_bits);
++void lat_read_all(port_bits_t p_bits);
+ // Set MCU tristate. 1 => output
+ void dir_write_all(port_bits_t p_bits);
+ // Read tristate setting
+diff --git a/firmware/modes/bitbang/main.c b/firmware/modes/bitbang/main.c
+index 0bcdfc2..26ae344 100644
+--- a/firmware/modes/bitbang/main.c
++++ b/firmware/modes/bitbang/main.c
+@@ -11,6 +11,8 @@
+ #include "../../mode.h"
+ #include "../../stock_compat.h"
+
++#include "nand_page.h"
++
+ static inline void print_help(void)
+ {
+     com_println("open-tl866 (bitbang)\r\n"
+@@ -68,6 +70,10 @@ static inline void eval_command(char *cmd)
+     */
+
+     // VPP enable/disable
++    case 'N':
++        if (!strcmp(cmd_t, "NCAP")) com_println("NPAGE TSOP40A OD3");
++        else if (!strcmp(cmd_t, "NPAGE")) nand_page(strtok(NULL, " "));
++        break;
+     case 'E':
+         if (arg_i()) {
+             if (last_i) {
