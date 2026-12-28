@@ -1,8 +1,10 @@
 # EutherTone
 
-**Doom kör på en Ping Communication NPA201E från 2008.** Ubicom IP5100U kör spelmotorn, renderar bilder och skickar ljudeffekter över Ethernet. Webbläsaren visar Hangar (E1M1), spelar upp ljudet och skickar tillbaka knapptryckningar. I pausmenyn finns receptet på Växeltoast.
+**Doom kör på en Ping Communication NPA201E.** Telefonadapterns Ubicom IP5100U kör spelmotorn, renderar bilder och skickar ljudeffekter över Ethernet. Webbläsaren visar Hangar (E1M1), spelar upp ljudet och skickar tillbaka knapptryckningar. I pausmenyn finns receptet på Växeltoast.
 
-**By Apothic TECH and Astra**
+**By Apothic TECH and Astra** · [English overview, gameplay screenshots and board photo](media/README.md)
+
+[![EutherTone på den fysiska telefonadaptern. Korridoren i Hangar och telefonknapparna i Firefox.](media/hangar.png)](media/README.md)
 
 ## Spela på den färdiga boxen
 
